@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Air Sénégal — L'Esprit de la Teranga au Sommet</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Vue.js 3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <!-- Boxicons -->
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sn: {
+                            green: '#008543',
+                            yellow: '#fdef11',
+                            red: '#e31b23',
+                            greenDark: '#005c2e',
+                            gold: '#e5b800'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['Space Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=300;400;500;600;700;800&family=Space+Mono&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #ffffff;
+            color: #1e293b;
+        }
+
+        /* Hero immersif avec vagues et dégradé ciel/lumière */
+        .sky-immersive-gradient {
+            background: linear-gradient(180deg, #ecfccb 0%, #fef08a 35%, #e0f2fe 70%, #ffffff 100%);
+        }
+        
+        .animated-clouds {
+            background-image: url('https://www.transparenttextures.com/patterns/clouds.png');
+            opacity: 0.2;
+            animation: cloudMove 40s linear infinite;
+        }
+
+        @keyframes cloudMove {
+            from { background-position: 0 0; }
+            to { background-position: 1000px 0; }
+        }
+
+        /* Icône de menu burger créative */
+        .burger-line {
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.2s ease;
+        }
+        .burger-active .line-1 { transform: translateY(6px) rotate(45deg); }
+        .burger-active .line-2 { opacity: 0; transform: translateX(-10px); }
+        .burger-active .line-3 { transform: translateY(-6px) rotate(-45deg); }
+    </style>
+</head>
+<body class="antialiased overflow-x-hidden selection:bg-emerald-100 selection:text-emerald-950">
+
+    <div id="app" class="relative min-h-screen">
+        
+        <!-- BANDEAU DE BIENVENUE -->
+        <div class="w-full bg-slate-950 py-2.5 px-4 text-center text-[10px] font-mono tracking-widest text-slate-300 flex items-center justify-center gap-2 relative z-50">
+            <span class="inline-block w-2 h-2 rounded-full bg-sn-green animate-pulse"></span>
+            BIENVENUE À BORD ⇢ EXPÉRIENCE PREMIUM DE LA TERANGA MISE À JOUR EN 2026.
+        </div>
+
+        <!-- STICKY HEADER AVEC BURGER CRÉATIF -->
+        <header class="sticky top-0 z-40 backdrop-blur-lg bg-white/80 border-b border-slate-100 px-4 md:px-12 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-10">
+                <a href="#hero" class="font-extrabold tracking-tight text-xl text-slate-950 flex items-center">
+                    Air Sénégal
+                    <span class="flex ml-2 items-center">
+                        <span class="w-1.5 h-3.5 bg-sn-green rounded-l-full"></span>
+                        <span class="w-1.5 h-3.5 bg-sn-yellow"></span>
+                        <span class="w-1.5 h-3.5 bg-sn-red rounded-r-full"></span>
+                    </span>
+                </a>
+                
+                <nav class="hidden lg:flex items-center space-x-6 text-xs font-semibold tracking-wide text-slate-500">
+                    <a href="#destinations" class="hover:text-sn-green transition-colors">Destinations</a>
+                    <a href="#tarifs" class="hover:text-sn-green transition-colors">Meilleurs Tarifs</a>
+                    <a href="#faq" class="hover:text-sn-green transition-colors">Aide & Bagages</a>
+                    <a href="#fidelity" class="hover:text-sn-green transition-colors">Esprit Teranga</a>
+                </nav>
+            </div>
+            
+            <div class="hidden lg:flex items-center gap-6 text-xs font-semibold">
+                <a href="#login" class="text-slate-600 hover:text-slate-950 transition-colors">Espace Client</a>
+                <button @click="openPremiumModal" class="bg-slate-950 text-white px-5 py-2.5 rounded-full hover:bg-slate-800 transition-all font-medium">
+                    Réserver un Vol ⇢
+                </button>
+            </div>
+
+            <!-- Icône Menu Burger Créative Custom -->
+            <button @click="toggleMobileMenu" class="lg:hidden w-10 h-10 flex flex-col justify-center items-center rounded-xl bg-slate-50 border border-slate-100 z-50 focus:outline-none" :class="{'burger-active': isMobileMenuOpen}">
+                <span class="burger-line line-1 w-5 h-0.5 bg-slate-950 block mb-1 rounded-full"></span>
+                <span class="burger-line line-2 w-4 h-0.5 bg-slate-950 block mb-1 rounded-full self-start ml-2.5"></span>
+                <span class="burger-line line-3 w-5 h-0.5 bg-slate-950 block rounded-full"></span>
+            </button>
+        </header>
+
+        <!-- MENU RIDEAU MOBILE -->
+        <transition @enter="enterMobileMenu" @leave="leaveMobileMenu">
+            <div v-if="isMobileMenuOpen" class="fixed inset-0 z-30 bg-white pt-28 px-6 flex flex-col justify-between pb-12 lg:hidden">
+                <nav class="flex flex-col space-y-6 text-xl font-bold text-slate-950">
+                    <a href="#destinations" @click="closeMobileMenu" class="flex items-center justify-between border-b border-slate-100 pb-3"><span>Destinations</span> <span class="text-sn-green">⇢</span></a>
+                    <a href="#tarifs" @click="closeMobileMenu" class="flex items-center justify-between border-b border-slate-100 pb-3"><span>Meilleurs Tarifs</span> <span class="text-sn-green">⇢</span></a>
+                    <a href="#faq" @click="closeMobileMenu" class="flex items-center justify-between border-b border-slate-100 pb-3"><span>Aide & Bagages</span> <span class="text-sn-green">⇢</span></a>
+                    <a href="#fidelity" @click="closeMobileMenu" class="flex items-center justify-between border-b border-slate-100 pb-3"><span>Esprit Teranga</span> <span class="text-sn-green">⇢</span></a>
+                </nav>
+                <div class="space-y-3">
+                    <a href="#login" @click="closeMobileMenu" class="block text-center w-full bg-slate-50 text-slate-800 font-semibold text-xs py-3.5 rounded-xl border border-slate-200">Espace Client</a>
+                    <button @click="triggerModalFromMobile" class="w-full bg-sn-green text-white font-semibold text-xs py-3.5 rounded-xl shadow-lg shadow-sn-green/20">Réserver un Vol ⇢</button>
+                </div>
+            </div>
+        </transition>
+
+        <!-- HERO SECTION ULTRA IMMERSIF (FLUIDE ET RESPONSIVE) -->
+        <section id="hero" class="sky-immersive-gradient relative pt-16 pb-24 md:pb-36 px-4 md:px-8 text-center overflow-hidden">
+            <div class="absolute inset-0 animated-clouds pointer-events-none"></div>
+            
+            <div class="max-w-4xl mx-auto space-y-6 relative z-10">
+                <p class="hero-badge opacity-0 translate-y-4 text-xs font-mono tracking-widest text-sn-greenDark uppercase font-bold">
+                    ⇢ Évadez-vous avec la Compagnie Nationale
+                </p>
+                <h1 class="hero-title opacity-0 translate-y-4 text-3xl sm:text-5xl md:text-7xl font-black tracking-tight text-slate-950 leading-[1.1]">
+                    L’Esprit de la Teranga <br class="hidden md:block">
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-sn-green via-sn-greenDark to-sn-red">S'élève Au-Dessus des Nuages.</span>
+                </h1>
+                <p class="hero-desc opacity-0 translate-y-4 text-xs sm:text-sm md:text-base text-slate-700/90 max-w-2xl mx-auto leading-relaxed">
+                    Envolez-vous depuis l'Aéroport International Blaise Diagne (AIBD) de Dakar vers nos destinations mondiales à bord d'appareils de dernière génération.
+                </p>
+
+                <!-- BARRE DE RECHERCHE CONVERTISSEUSE -->
+                <div class="hero-search opacity-0 translate-y-4 pt-4 max-w-2xl mx-auto w-full">
+                    <div class="bg-white p-2 rounded-2xl md:rounded-full border border-slate-200/80 shadow-xl shadow-slate-200/20 flex flex-col md:flex-row items-center gap-2">
+                        <div class="flex items-center gap-3 px-4 py-2.5 w-full border-b md:border-b-0 md:border-r border-slate-100">
+                            <i class='bx bx-map-pin text-sn-green text-lg'></i>
+                            <input type="text" placeholder="Départ : Dakar (DSS)" class="w-full bg-transparent text-xs font-medium focus:outline-none text-slate-800">
+                        </div>
+                        <div class="flex items-center gap-3 px-4 py-2.5 w-full">
+                            <i class='bx bx-navigation text-sn-red text-lg'></i>
+                            <input type="text" placeholder="Votre destination ?" class="w-full bg-transparent text-xs font-medium focus:outline-none text-slate-800">
+                        </div>
+                        <button @click="openPremiumModal" class="w-full md:w-auto bg-slate-950 hover:bg-slate-800 text-white text-xs font-bold px-7 py-3.5 rounded-xl md:rounded-full whitespace-nowrap transition-all">
+                            Chercher ⇢
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AVION INTÉGRÉ SANS COUTURE -->
+            <div class="hero-plane opacity-0 translate-y-12 max-w-5xl mx-auto mt-12 relative pointer-events-none px-4">
+                <img src="https://www.senenews.com/wp-content/uploads/2025/01/air-senegal-696x464.webp" 
+                     alt="Air Sénégal Modern Aircraft" 
+                     class="w-full h-52 sm:h-72 md:h-[450px] object-cover rounded-2xl md:rounded-3xl filter contrast-105">
+                <div class="absolute inset-0 rounded-2xl md:rounded-3xl bg-gradient-to-t from-slate-900/10 via-transparent to-transparent"></div>
+            </div>
+        </section>
+
+        <main class="max-w-7xl mx-auto px-4 md:px-12">
+            
+            <!-- DESTINATIONS AVEC VRAIES PHOTOS FIÈLES ET CORRESPONDANTES -->
+            <section id="destinations" class="scroll-section py-20 border-t border-slate-100">
+                <div class="text-center max-w-xl mx-auto mb-12 space-y-2">
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-slate-950 tracking-tight">Destinations Prisées</h2>
+                    <p class="text-xs text-slate-500">Découvrez l'authenticité de nos lignes directes au départ du Hub de Dakar.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div v-for="(dest, index) in destinations" :key="index" 
+                         class="group relative h-96 rounded-2xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-md transition-all duration-300">
+                        <img :src="dest.img" :alt="dest.name" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent"></div>
+                        <div class="absolute bottom-6 left-5 right-5 text-white space-y-2">
+                            <span class="text-[9px] font-mono tracking-widest uppercase text-white bg-sn-green px-2.5 py-1 rounded font-bold">
+                                {{ dest.code }}
+                            </span>
+                            <h3 class="text-lg font-bold tracking-tight pt-1">{{ dest.name }}</h3>
+                            <p class="text-xs text-slate-300 flex items-center justify-between border-t border-white/10 pt-2">
+                                <span>Ligne Directe</span>
+                                <span class="font-mono text-sn-yellow font-bold">Dès {{ dest.price }}</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MEILLEURS TARIFS DU MOIS -->
+            <section id="tarifs" class="scroll-section py-16 border-t border-slate-100">
+                <div class="text-center max-w-xl mx-auto mb-12 space-y-2">
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-slate-950 tracking-tight">Grille des Meilleurs Tarifs</h2>
+                    <p class="text-xs text-slate-500">Liaisons régulières ajustées pour vos déplacements professionnels et familiaux.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div v-for="(flight, i) in flightsGrid" :key="i" 
+                         class="p-5 bg-slate-50 border border-slate-200/60 rounded-xl hover:border-sn-green/40 transition-all group flex items-center justify-between">
+                        <div>
+                            <div class="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                                <span>{{ flight.from }}</span>
+                                <span class="text-slate-400 text-[10px]">⇢</span>
+                                <span>{{ flight.to }}</span>
+                            </div>
+                            <p class="text-[10px] text-slate-400 font-mono mt-0.5">{{ flight.duration }} • Aller simple</p>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xs font-mono font-bold text-sn-greenDark">{{ flight.price }}</div>
+                            <button @click="openPremiumModal" class="text-[9px] text-slate-400 group-hover:text-sn-red transition-colors font-semibold">Réserver ⇢</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FAQ ACCORDÉON -->
+            <section id="faq" class="scroll-section py-16 border-t border-slate-100 max-w-3xl mx-auto">
+                <div class="text-center mb-12">
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-slate-950 tracking-tight">Questions Fréquentes</h2>
+                    <p class="text-xs text-slate-500 mt-1">Préparez vos valises et vos formalités en toute clarté.</p>
+                </div>
+
+                <div class="space-y-3">
+                    <div v-for="(item, idx) in faqItems" :key="idx" class="border-b border-slate-100 pb-3">
+                        <h4 class="text-xs md:text-sm font-bold text-slate-950 flex justify-between items-center cursor-pointer py-2 hover:text-sn-green transition-colors" 
+                            @click="item.open = !item.open">
+                            <span>Q: {{ item.q }}</span>
+                            <i :class="item.open ? 'bx bx-chevron-up' : 'bx bx-chevron-down'" class="text-slate-400 text-lg"></i>
+                        </h4>
+                        <p v-if="item.open" class="text-xs text-slate-500 leading-relaxed pt-2 pl-4 border-l-2 border-sn-green">
+                            {{ item.a }}
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- MEGA FOOTER ULTRA GRAND ET IMMERSIF -->
+        <footer class="border-t border-slate-200 bg-slate-950 text-slate-400 pt-20 pb-10 px-4 md:px-12 relative overflow-hidden">
+            <!-- Rayons lumineux subtils aux couleurs du drapeau en fond de footer -->
+            <div class="absolute top-0 left-1/4 w-96 h-96 bg-sn-green/5 rounded-full filter blur-3xl pointer-events-none"></div>
+            <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-sn-red/5 rounded-full filter blur-3xl pointer-events-none"></div>
+
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 pb-16 border-b border-white/10">
+                
+                <!-- Colonne de Marque Principale -->
+                <div class="lg:col-span-4 space-y-5">
+                    <h3 class="text-white font-black text-2xl flex items-center tracking-tight">
+                        Air Sénégal
+                        <span class="flex ml-2 items-center">
+                            <span class="w-1 h-3 bg-sn-green rounded-l-full"></span>
+                            <span class="w-1 h-3 bg-sn-yellow"></span>
+                            <span class="w-1 h-3 bg-sn-red rounded-r-full"></span>
+                        </span>
+                    </h3>
+                    <p class="text-xs text-slate-400 leading-relaxed max-w-sm">
+                        Compagnie aérienne nationale de la République du Sénégal. Guidés par l'esprit de la Teranga, nous connectons les continents avec rigueur, modernité et hospitalité.
+                    </p>
+                    <div class="p-4 rounded-xl bg-white/5 border border-white/10 max-w-xs space-y-2">
+                        <span class="text-[10px] font-mono tracking-wider text-sn-yellow font-bold block">⇢ NEWSLETTER EXCLUSIVE</span>
+                        <div class="flex gap-2">
+                            <input type="email" placeholder="Votre email" class="bg-slate-900 border border-white/10 rounded-lg p-2 text-xs text-white focus:outline-none focus:border-sn-green w-full">
+                            <button class="bg-white text-slate-950 p-2 rounded-lg text-xs font-bold hover:bg-slate-200 transition-colors">OK</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grille des liens du Mega Footer -->
+                <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-8 text-xs">
+                    <div class="space-y-4">
+                        <h4 class="text-xs font-bold text-white uppercase tracking-widest font-mono text-sn-green">⇢ Voler</h4>
+                        <ul class="space-y-2.5 text-slate-400">
+                            <li class="hover:text-white transition-colors cursor-pointer">⇢ Réserver un vol</li>
+                            <li class="hover:text-white transition-colors cursor-pointer">⇢ Tarifs de groupe</li>
+                            <li class="hover:text-white transition-colors cursor-pointer">⇢ Enregistrement en ligne</li>
+                            <li class="hover:text-white transition-colors cursor-pointer">⇢ Agences agréées</li>
+                            <li class="hover:text-white transition-colors cursor-pointer">⇢ État des vols en direct</li>
+                        </ul>
+                    </div>
+                    <div class="space-y-4">
+                        <h4 class="text-xs font-bold text-white uppercase tracking-widest font-mono text-sn-yellow">⇢ Destinations</h4>
+                        <ul class="space-y-2.5 text-slate-400">
+                            <li class="hover:text-white transition-colors cursor-pointer">⇢ Dakar & Casamance</li>
+                            <li class="hover:text-white transition-colors cursor-pointer">⇢ Liaisons Europe</li>
+                            <li class="hover:text-white transition-colors cursor-pointer">⇢ Hub Afrique de l'Ouest</li>
+                            <li class="hover:text-white transition-colors cursor-pointer">⇢ Vols Amériques</li>
+                            <li class="hover:text-white transition-colors cursor-pointer">⇢ Guide de voyage</li>
+                        </ul>
+                    </div>
+                    <div class="space-y-4">
+                        <h4 class="text-xs font-bold text-white uppercase tracking-widest font-mono text-sn-red">⇢ Services</h4>
+                        <ul class="space-y-2.5 text-slate-400">
+                            <li class="hover:text-white transition-colors cursor-pointer">⇢ Franchise bagages</li>
+                            <li class="hover:text-white transition-colors cursor-pointer">⇢ Classe Affaires</li>
+                            <li class="hover:text-white transition-colors cursor-pointer">⇢ Expérience à bord</li>
+                            <li class="hover:text-white transition-colors cursor-pointer">⇢ Assistance spéciale</li>
+                            <li class="hover:text-white transition-colors cursor-pointer">⇢ Services de Fret</li>
+                        </ul>
+                    </div>
+                    <div class="space-y-4">
+                        <h4 class="text-xs font-bold text-white uppercase tracking-widest font-mono text-slate-400">⇢ Entreprise</h4>
+                        <ul class="space-y-2.5 text-slate-400">
+                            <li class="hover:text-white transition-colors cursor-pointer">⇢ À propos du groupe</li>
+                            <li class="hover:text-white transition-colors cursor-pointer">⇢ Notre Flotte</li>
+                            <li class="hover:text-white transition-colors cursor-pointer">⇢ Recrutement / Carrières</li>
+                            <li class="hover:text-white transition-colors cursor-pointer">⇢ Espace Presse</li>
+                            <li class="hover:text-white transition-colors cursor-pointer">⇢ Contacts utiles</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Footer de clôture -->
+            <div class="max-w-7xl mx-auto pt-8 flex flex-col sm:flex-row justify-between items-center text-[10px] font-mono text-slate-500 gap-4">
+                <span class="text-center sm:text-left">© 2026 Air Sénégal S.A. Pavillon National de la République du Sénégal.</span>
+                <div class="flex gap-4">
+                    <a href="#" class="hover:underline hover:text-white">Mentions Légales</a>
+                    <a href="#" class="hover:underline hover:text-white">Confidentialité</a>
+                </div>
+            </div>
+        </footer>
+
+        <!-- MODALE MODERNE DE RÉSERVATION -->
+        <div v-if="isModalOpen" id="premium-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 opacity-0">
+            <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-md" @click="closePremiumModal"></div>
+            
+            <div class="bg-white rounded-3xl w-full max-w-lg p-6 md:p-8 relative z-10 shadow-2xl border border-slate-100 overflow-hidden transform scale-95">
+                <div class="absolute top-0 inset-x-0 h-1.5 flex">
+                    <div class="w-1/3 h-full bg-sn-green"></div>
+                    <div class="w-1/3 h-full bg-sn-yellow"></div>
+                    <div class="w-1/3 h-full bg-sn-red"></div>
+                </div>
+
+                <div class="flex justify-between items-start mb-6">
+                    <div>
+                        <span class="text-[10px] font-mono tracking-widest text-sn-greenDark uppercase font-bold block mb-1">⇢ RESERVATION ENGINE v2.0</span>
+                        <h3 class="text-xl font-extrabold text-slate-950 tracking-tight">Votre Vol Vers la Teranga</h3>
+                    </div>
+                    <button @click="closePremiumModal" class="w-8 h-8 rounded-full bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-500 text-xl transition-colors">
+                        <i class='bx bx-x'></i>
+                    </button>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Classe de cabine</label>
+                            <select class="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs font-bold focus:outline-none focus:border-sn-green">
+                                <option>Classe Économique</option>
+                                <option>Premium Éco</option>
+                                <option>Classe Affaires</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Passagers</label>
+                            <input type="number" value="1" min="1" class="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs font-bold focus:outline-none focus:border-sn-green">
+                        </div>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="block text-[10px] font-mono uppercase text-slate-400">Adresse électronique</label>
+                        <input type="email" placeholder="Saisissez votre e-mail" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-medium focus:outline-none focus:border-sn-green transition-colors">
+                    </div>
+
+                    <div class="pt-4">
+                        <button class="w-full bg-sn-green hover:bg-sn-greenDark text-white text-xs font-bold py-4 rounded-xl shadow-lg shadow-sn-green/20 tracking-wider transition-colors">
+                            RECHERCHER LES PLACES DISPONIBLES ⇢
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const { createApp, ref, nextTick } = Vue;
+
+        createApp({
+            setup() {
+                const isMobileMenuOpen = ref(false);
+                const isModalOpen = ref(false);
+
+                // Destinées enrichies avec de VRAIES images fidèles et haut de gamme
+                const destinations = ref([
+                    { name: 'Ziguinchor, Casamance', code: 'ZIG', price: '45 000 FCFA', img: 'https://images.pexels.com/photos/33834/landscape-shore-sunset-clouds.jpg?auto=compress&cs=tinysrgb&w=600' }, // Rives et pirogues de Casamance
+                    { name: 'Paris Charles de Gaulle', code: 'CDG', price: '320 000 FCFA', img: 'https://images.pexels.com/photos/29730792/pexels-photo-29730792.jpeg' }, // Tour Eiffel / Paris
+                    { name: 'New York John F. Kennedy', code: 'JFK', price: '450 000 FCFA', img: 'https://images.pexels.com/photos/2190283/pexels-photo-2190283.jpeg?auto=compress&cs=tinysrgb&w=600' }, // Skyline New York
+                    { name: 'Abidjan Félix H. Boigny', code: 'ABJ', price: '180 000 FCFA', img: 'https://images.pexels.com/photos/7381781/pexels-photo-7381781.jpeg' } // Lagune Ébrié / Abidjan Plateau
+                ]);
+
+                const flightsGrid = ref([
+                    { from: 'Dakar (DSS)', to: 'Ziguinchor (ZIG)', duration: '45m', price: '45 000 F' },
+                    { from: 'Dakar (DSS)', to: 'Nouakchott (NKC)', duration: '1h 05m', price: '140 000 F' },
+                    { from: 'Dakar (DSS)', to: 'Bamako (BKO)', duration: '1h 30m', price: '165 000 F' },
+                    { from: 'Dakar (DSS)', to: 'Conakry (CKY)', duration: '1h 15m', price: '135 000 F' },
+                    { from: 'Dakar (DSS)', to: 'Paris (CDG)', duration: '5h 45m', price: '320 000 F' },
+                    { from: 'Dakar (DSS)', to: 'Lyon (LYS)', duration: '5h 30m', price: '340 000 F' },
+                    { from: 'Dakar (DSS)', to: 'New York (JFK)', duration: '8h 15m', price: '450 000 F' },
+                    { from: 'Dakar (DSS)', to: 'Banjul (BJL)', duration: '35m', price: '65 000 F' }
+                ]);
+
+                const faqItems = ref([
+                    { q: 'Quelle est la franchise bagage réglementaire ?', a: 'En classe Économique sur nos lignes internationales, vous avez droit à 2 valises de 23 kg en soute. Pour les vols intérieurs, la limite s’établit à 1 bagage de 20 kg maximum.', open: true },
+                    { q: 'À quel moment s’enregistrer en ligne ?', a: 'Le portail d’enregistrement en ligne ouvre exactement 24 heures avant le décollage et se clôture 2 heures avant le départ.', open: false }
+                ]);
+
+                const toggleMobileMenu = () => { isMobileMenuOpen.value = !isMobileMenuOpen.value; };
+                const closeMobileMenu = () => { isMobileMenuOpen.value = false; };
+
+                const enterMobileMenu = (el, done) => {
+                    gsap.fromTo(el, { y: '-100%', opacity: 0 }, { y: '0%', opacity: 1, duration: 0.4, ease: 'power3.out', onComplete: done });
+                };
+
+                const leaveMobileMenu = (el, done) => {
+                    gsap.to(el, { y: '-100%', opacity: 0, duration: 0.3, ease: 'power3.in', onComplete: done });
+                };
+
+                const openPremiumModal = () => {
+                    isModalOpen.value = true;
+                    nextTick(() => {
+                        const modal = document.getElementById('premium-modal');
+                        const content = modal.querySelector('.bg-white');
+                        gsap.fromTo(modal, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power2.out' });
+                        gsap.fromTo(content, { scale: 0.9, y: 20 }, { scale: 1, y: 0, duration: 0.4, ease: 'back.out(1.4)', delay: 0.03 });
+                    });
+                };
+
+                const closePremiumModal = () => {
+                    const modal = document.getElementById('premium-modal');
+                    if (modal) {
+                        const content = modal.querySelector('.bg-white');
+                        gsap.to(content, { scale: 0.95, y: 15, duration: 0.25, ease: 'power2.in' });
+                        gsap.to(modal, { opacity: 0, duration: 0.25, ease: 'power2.in', onComplete: () => { isModalOpen.value = false; } });
+                    }
+                };
+
+                const triggerModalFromMobile = () => { closeMobileMenu(); setTimeout(() => { openPremiumModal(); }, 350); };
+
+                return { 
+                    destinations, flightsGrid, faqItems, 
+                    isMobileMenuOpen, toggleMobileMenu, closeMobileMenu, enterMobileMenu, leaveMobileMenu,
+                    isModalOpen, openPremiumModal, closePremiumModal, triggerModalFromMobile
+                };
+            },
+            mounted() {
+                gsap.registerPlugin(ScrollTrigger);
+
+                // Chronologie d'entrée ultra-fluide pour le Hero immersif
+                const tl = gsap.timeline();
+                tl.to(".hero-badge", { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" })
+                  .to(".hero-title", { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, "-=0.35")
+                  .to(".hero-desc", { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, "-=0.45")
+                  .to(".hero-search", { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, "-=0.35")
+                  .to(".hero-plane", { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, "-=0.25");
+
+                // Animation des sections lors du scroll
+                gsap.utils.toArray('.scroll-section').forEach(section => {
+                    gsap.from(section, {
+                        y: 40,
+                        opacity: 0,
+                        duration: 0.65,
+                        ease: "power2.out",
+                        scrollTrigger: {
+                            trigger: section,
+                            start: "top 85%",
+                            toggleActions: "play none none none"
+                        }
+                    });
+                });
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
